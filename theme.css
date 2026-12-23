@@ -1,0 +1,54 @@
+/* Look: Agenten-Zentrale (schwarz, Neon-Cyan, HUD-Rahmen) */
+@font-face{font-family:"Chakra Petch";font-weight:500;src:url(fonts/chakra-petch-latin-500-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Chakra Petch";font-weight:700;src:url(fonts/chakra-petch-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Orbitron";font-weight:700;src:url(fonts/orbitron-latin-700-normal.woff2) format("woff2");font-display:swap}
+@font-face{font-family:"Orbitron";font-weight:900;src:url(fonts/orbitron-latin-900-normal.woff2) format("woff2");font-display:swap}
+/* =================================================================
+   1) AGENT – Geheimagenten-Zentrale: schwarz, Neon-Cyan, HUD-Rahmen
+   ================================================================= */
+html[data-skin=agent]{--bg:#04070c;--y:#00e5ff;--g:#9dff2e;--r:#ff2e55;--plate:#0b131c;--ink:#e8faff;--mut:#7fa6b3}
+[data-skin=agent] body{font-family:"Chakra Petch",system-ui,sans-serif;font-weight:500;color:#e8faff;
+  background:radial-gradient(900px 500px at 75% -5%,#003a4a 0,transparent 70%),
+  linear-gradient(#00e5ff10 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#00e5ff10 1px,transparent 1px) 0 0/32px 32px,#04070c}
+[data-skin=agent] .logo,[data-skin=agent] h1,[data-skin=agent] .mod h2,[data-skin=agent] .card h2{font-family:"Orbitron",sans-serif;font-weight:900}
+[data-skin=agent] .logo{font-size:clamp(22px,3.4vw,32px)}
+[data-skin=agent] .logo b{color:#00e5ff;text-shadow:0 0 14px #00e5ff}
+[data-skin=agent] .start h1{font-size:clamp(28px,4.4vw,44px)}
+[data-skin=agent] .role,[data-skin=agent] .lvl,[data-skin=agent] .practice,[data-skin=agent] .skins button{background:#0b1620;border:2px solid #12404d;color:#e8faff}
+[data-skin=agent] .role b{color:#00e5ff}
+[data-skin=agent] .lvl[aria-pressed=true],[data-skin=agent] .skins button[aria-pressed=true]{border-color:#00e5ff;box-shadow:0 0 0 1px #00e5ff,0 0 18px #00e5ff55;background:#08202a}
+[data-skin=agent] .btn{background:#00e5ff;color:#001318;box-shadow:0 0 22px #00e5ff88,0 4px 0 #007d8c;clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px);border-radius:0}
+[data-skin=agent] .btn.ghost{background:#0b1620;color:#00e5ff;box-shadow:inset 0 0 0 2px #00e5ff}
+[data-skin=agent] .case{background:linear-gradient(180deg,#0a121b,#060b11);border:2px solid #00e5ff;border-radius:0;box-shadow:0 0 0 6px #04070c,0 0 0 8px #0e3a46,0 0 40px #00e5ff33;
+  clip-path:polygon(24px 0,100% 0,100% calc(100% - 24px),calc(100% - 24px) 100%,0 100%,0 24px)}
+[data-skin=agent] .hazard{height:26px;border-radius:0;background:linear-gradient(90deg,transparent,#00e5ff33,transparent) -40% 0/40% 100% no-repeat,#071820;border:1px solid #0e3a46;animation:scan 2.6s linear infinite;position:relative}
+[data-skin=agent] .hazard::before{content:"● MISSION AKTIV · BOMBE SCHARF · STATUS: ENTSCHÄRFEN";position:absolute;left:12px;top:2px;font:700 14px "Chakra Petch";color:#ff2e55;letter-spacing:1px}
+@keyframes scan{to{background-position:140% 0,0 0}}
+[data-skin=agent] .clock{background:#000;border:2px solid #ff2e55;border-radius:0;color:#ff2e55;text-shadow:0 0 16px #ff2e55;font-family:"Share Tech Mono"}
+[data-skin=agent] .strikes{background:#0b1620;border:1px solid #12404d;border-radius:0}
+[data-skin=agent] .led{border-color:#12404d;background:#0e1d27}
+[data-skin=agent] .pass{background:#06161c;color:#e8faff;border:2px dashed #00e5ff;border-radius:0}
+[data-skin=agent] .pass .t{color:#00e5ff}
+[data-skin=agent] .mod{background:#0b131c;color:#e8faff;border:1px solid #1a5563;border-radius:0;box-shadow:none;
+  background-image:linear-gradient(#00e5ff,#00e5ff),linear-gradient(#00e5ff,#00e5ff),linear-gradient(#00e5ff,#00e5ff),linear-gradient(#00e5ff,#00e5ff);
+  background-size:18px 3px,3px 18px,18px 3px,3px 18px;background-position:0 0,0 0,100% 100%,100% 100%;background-repeat:no-repeat}
+[data-skin=agent] .mod h2{font-size:17px;color:#00e5ff}
+[data-skin=agent] .mod .ok{border-color:#1a5563;background:#0e1d27}
+[data-skin=agent] .mod.done{box-shadow:0 0 0 2px #9dff2e,0 0 24px #9dff2e55}
+[data-skin=agent] .wire .no{color:#e8faff}
+[data-skin=agent] .wire .term{background:#24313b;border-color:#000}
+[data-skin=agent] .wire .cable{border-color:#000;box-shadow:0 0 10px var(--c)}
+[data-skin=agent] .bigbtn{box-shadow:0 0 0 6px #0b131c,0 0 0 9px #00e5ff55,0 8px 0 #000}
+[data-skin=agent] .key{background:#0e1d27;border:2px solid #00e5ff;box-shadow:0 4px 0 #000,0 0 12px #00e5ff33}
+[data-skin=agent] .key svg{filter:invert(1) drop-shadow(0 0 4px #00e5ff)}
+[data-skin=agent] .lamp{border-color:#00e5ff55}
+[data-skin=agent] .cbtn{border-width:2px;border-color:#000}
+[data-skin=agent] .mz svg{background:#02070b;border:1px solid #00e5ff}
+[data-skin=agent] .pad button{background:#0e1d27;color:#00e5ff;border:2px solid #00e5ff;box-shadow:none}
+[data-skin=agent] .wnum,[data-skin=agent] .stage{color:#7fa6b3}
+[data-skin=agent] .card{background:#0b131c;color:#e8faff;border:2px solid #00e5ff;border-radius:0}
+
+[data-skin=agent] .lamp{box-shadow:0 0 0 4px #04070c,0 0 26px #00e5ff44}
+[data-skin=agent] .oops{color:#ff2e55}
+[data-skin=agent] .taps i{background:#0e1d27;border-color:#00e5ff}
+[data-skin=agent] .taps i.on{background:#00e5ff;box-shadow:0 0 10px #00e5ff}

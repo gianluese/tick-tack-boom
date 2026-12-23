@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: tick-tack-boom
+    runtime: static
+    buildCommand: echo "Kein Build noetig"
+    staticPublishPath: .
+    headers:
+      - path: /sw.js
+        name: Cache-Control
+        value: no-cache

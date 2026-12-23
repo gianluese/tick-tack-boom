@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="de" data-skin="agent">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tick-Tack-BOOM!</title>
+<meta name="claude:search" content="Ein kindgerechtes Bomben-Entschärfungsspiel für zwei Kinder: Ein Kind sieht die Comic-Bombe auf dem Bildschirm, das andere hat die gedruckte Anleitung. Fünf Rätsel-Module (Drähte, grosser Knopf, Symbole, Farb-Echo, Labyrinth) mit Uhr und Fehler-Lämpchen. Kooperatives Sprech- und Zuhörspiel im Stil von Bomben-Entschärfungsspielen.">
+<meta name="theme-color" content="#04070c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Tick-Tack-BOOM">
+<link rel="stylesheet" href="theme.css">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:"Baloo 2";font-weight:500;font-display:swap;src:url(fonts/baloo-2-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:700;font-display:swap;src:url(fonts/baloo-2-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"Baloo 2";font-weight:800;font-display:swap;src:url(fonts/baloo-2-latin-800-normal.woff2) format("woff2")}
+@font-face{font-family:"Share Tech Mono";font-weight:400;font-display:swap;src:url(fonts/share-tech-mono-latin-400-normal.woff2) format("woff2")}
+</style>
+<style>
+/* VOICE: verspielt, aufgeregt, aber klar – ein Comic-Spielzeug für 7- bis 9-Jährige
+   IDEA: eine dicke Spielzeug-Bombe aus Blech mit Nieten, Warnstreifen und aufgeschraubten Rätsel-Platten
+   PICTURE: das Bomben-Gehäuse selbst, mit Uhr, Bomben-Pass und den Modulen als Platten
+   COLOUR/TYPE: Nachtblau-Hintergrund, Graphit-Gehäuse, helle Platten, Warngelb als Akzent; Baloo 2 + Share Tech Mono für die Uhr
+   LAYOUT: Titelzeile, darunter das Gehäuse: Kopfleiste (Uhr, Fehler, Pass), dann Raster der Platten */
+:root{color-scheme:dark;--bg:#13203d;--bg2:#1c2d55;--case:#2b2f36;--case2:#3a3f48;--plate:#eef0e6;--ink:#151515;--y:#ffc61a;--r:#e5322d;--g:#2bb34a;--b:#2463e0;--mut:#6b7280}
+:root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(1200px 600px at 50% -10%,#2a4482,var(--bg) 60%) fixed,var(--bg);color:#f3f4f6;font:17px/1.45 "Baloo 2",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button{font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+button:focus-visible{outline:4px solid var(--y);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(4vw,14px) 4px;flex-wrap:wrap}
+.logo{font-weight:800;font-size:clamp(26px,4vw,38px);line-height:1;letter-spacing:.5px}
+.logo b{color:var(--y)}
+.small{font-size:15px;color:#c7d0e6}
+.btn{border:0;border-radius:14px;padding:10px 18px;min-height:48px;font-weight:800;font-size:18px;background:var(--y);color:#111;box-shadow:0 4px 0 #b98d00}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #b98d00}
+.btn.ghost{background:#2b3c66;color:#fff;box-shadow:0 4px 0 #0f1a33}
+</style>
+<header class="top">
+  <div class="logo">Tick-Tack-<b>BOOM!</b></div>
+  <button class="btn ghost" id="menuBtn" hidden>Neues Spiel</button>
+</header>
+
+<style>
+.wrap{padding:8px max(4vw,14px) 40px;max-width:1240px;margin:0 auto}
+.start{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+@media(max-width:760px){.start{grid-template-columns:1fr}}
+.start h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px}
+.start p{margin:0 0 14px;max-width:60ch}
+.roles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}
+.role{background:#22345f;border-radius:16px;padding:12px 14px}
+.role b{display:block;font-size:19px;color:var(--y)}
+.levels{display:grid;gap:10px;margin-top:8px}
+.lvl{display:flex;justify-content:space-between;align-items:center;gap:10px;text-align:left;border:3px solid transparent;background:#22345f;color:#fff;border-radius:16px;padding:12px 16px;min-height:64px}
+.lvl strong{font-size:22px}
+.lvl span{font-size:15px;color:#c7d0e6}
+.lvl[aria-pressed=true]{border-color:var(--y);background:#2c4479}
+.hero svg{width:100%;height:auto;display:block}
+.practice{display:flex;gap:10px;align-items:center;background:#22345f;border-radius:14px;padding:10px 14px;margin-top:10px;min-height:52px}
+.practice input{width:26px;height:26px;accent-color:#ffc61a}
+</style>
+<main class="wrap" id="startView">
+  <section class="start">
+    <div>
+      <h1>Mission: Entschärft die Bombe – zusammen!</h1>
+      <p>Ein Spiel für zwei Junior-Agenten. Nur wer redet und gut zuhört, schafft es, bevor die Uhr abläuft.</p>
+      <div class="roles">
+        <div class="role"><b>Bomben-Kind</b>sieht diesen Bildschirm und beschreibt, was es sieht.</div>
+        <div class="role"><b>Experten-Kind</b>hat die gedruckte Anleitung und darf die Bombe nicht sehen.</div>
+      </div>
+      <div class="levels" role="group" aria-label="Schwierigkeit">
+        <button class="lvl" data-l="1" aria-pressed="true"><strong>Leicht</strong><span>3 Rätsel · 10 Minuten</span></button>
+        <button class="lvl" data-l="2" aria-pressed="false"><strong>Mittel</strong><span>4 Rätsel · 8 Minuten</span></button>
+        <button class="lvl" data-l="3" aria-pressed="false"><strong>Schwer</strong><span>alle 5 Rätsel · 6 Minuten</span></button>
+      </div>
+      <label class="practice"><input type="checkbox" id="practice"> <span><b>Übungs-Modus:</b> ohne Zeitdruck, die Uhr zählt nur hoch.</span></label>
+      <p class="small" style="margin-top:8px">Bei 3 Fehlern oder wenn die Uhr auf 0:00 steht, macht es BOOM. Tipp: Danach die Rollen tauschen!</p>
+      <button class="btn" id="go" style="font-size:22px;padding:12px 28px">Bombe starten</button>
+      <a class="btn ghost" href="Experten-Buch.pdf" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none;margin-left:8px">Experten-Buch (PDF)</a>
+    </div>
+    <div class="hero" aria-hidden="true">
+      <svg viewBox="0 0 400 330">
+        <defs><radialGradient id="bg1" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#5a606b"/><stop offset=".6" stop-color="#2b2f36"/><stop offset="1" stop-color="#14161a"/></radialGradient></defs>
+        <ellipse cx="200" cy="300" rx="130" ry="18" fill="#0b1328"/>
+        <circle cx="200" cy="185" r="115" fill="url(#bg1)"/>
+        <ellipse cx="160" cy="130" rx="38" ry="22" fill="#fff" opacity=".18" transform="rotate(-30 160 130)"/>
+        <rect x="170" y="52" width="60" height="34" rx="6" fill="#3a3f48" stroke="#14161a" stroke-width="4"/>
+        <path d="M200 52 C 205 25, 240 20, 255 35" fill="none" stroke="#c9a36a" stroke-width="7" stroke-linecap="round"/>
+        <g transform="translate(262 30)"><circle r="14" fill="#ffc61a"/><circle r="7" fill="#fff6c2"/><g stroke="#00e5ff" stroke-width="4" stroke-linecap="round"><line x1="0" y1="-20" x2="0" y2="-28"/><line x1="18" y1="-10" x2="25" y2="-15"/><line x1="20" y1="8" x2="28" y2="10"/></g></g>
+        <rect x="128" y="160" width="144" height="58" rx="10" fill="#111" stroke="#00e5ff" stroke-width="4"/>
+        <text x="200" y="205" text-anchor="middle" font-family="Share Tech Mono" font-size="44" fill="#ff2e55">5:00</text>
+        <circle cx="160" cy="250" r="9" fill="#2bb34a"/><circle cx="200" cy="250" r="9" fill="#e5322d"/><circle cx="240" cy="250" r="9" fill="#ffc61a"/>
+      </svg>
+    </div>
+  </section>
+</main>
+
+<style>
+.case{display:none;background:linear-gradient(180deg,var(--case2),var(--case));border-radius:28px;padding:16px;border:4px solid #15171b;box-shadow:0 18px 0 #0b1328,inset 0 2px 0 #5b616c;position:relative}
+.case.on{display:block}
+.hazard{height:14px;border-radius:7px;background:repeating-linear-gradient(-45deg,var(--y) 0 14px,#111 14px 28px);margin-bottom:14px}
+.bar{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:14px;align-items:stretch;margin-bottom:14px}
+@media(max-width:640px){.bar{grid-template-columns:1fr 1fr}.pass{grid-column:1/-1}}
+.clock{background:#0c0c0c;border:4px solid #555;border-radius:14px;padding:4px 16px;font-family:"Share Tech Mono",monospace;font-size:clamp(46px,8vw,70px);line-height:1;color:#ff4b3e;text-shadow:0 0 12px #ff4b3e88;display:flex;align-items:center;justify-content:center;min-width:170px}
+.strikes{background:#1d2026;border-radius:14px;padding:8px 14px;display:flex;flex-direction:column;justify-content:center;gap:6px}
+.strikes .lab{font-weight:800;font-size:16px;color:#ddd}
+.leds{display:flex;gap:10px}
+.led{width:30px;height:30px;border-radius:50%;background:#3b3f46;border:3px solid #111}
+.led.x{background:#ff3b30;box-shadow:0 0 12px #ff3b30}
+.pass{background:#fff7d6;color:#111;border-radius:14px;padding:8px 14px;border:3px dashed #a86b00;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.pass .t{font-weight:800;font-size:14px;letter-spacing:.3px;color:#7a5200}
+.pass .sn{font-family:"Share Tech Mono",monospace;font-size:46px;line-height:1;letter-spacing:3px}
+.bats{display:flex;gap:6px;align-items:center}
+.bat{width:18px;height:34px;border-radius:4px;background:linear-gradient(#2bb34a 0 30%,#222 30%);border:2px solid #111;position:relative}
+.bat::before{content:"";position:absolute;top:-6px;left:4px;width:6px;height:5px;background:#111;border-radius:2px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:14px}
+.mod{background:var(--plate);color:var(--ink);border-radius:18px;padding:12px 14px 16px;border:4px solid #15171b;position:relative;box-shadow:inset 0 -4px 0 #cfd2c4}
+.mod h2{margin:0 0 8px;font-size:21px;line-height:1.1;padding-right:40px}
+.mod .ok{position:absolute;top:10px;right:12px;width:26px;height:26px;border-radius:50%;background:#9aa0a6;border:3px solid #111}
+.mod.done .ok{background:var(--g);box-shadow:0 0 12px var(--g)}
+.mod.done{box-shadow:inset 0 -4px 0 #cfd2c4,0 0 0 4px var(--g)}
+.mod.done .body{opacity:.55;pointer-events:none}
+.rivet{position:absolute;width:10px;height:10px;border-radius:50%;background:#9aa0a6;border:2px solid #555}
+.shake{animation:sh .35s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+</style>
+<main class="wrap"><section class="case" id="bomb" aria-label="Bombe">
+  <div class="hazard"></div>
+  <div class="bar">
+    <div class="clock" id="clock" aria-live="off">10:00</div>
+    <div class="strikes"><span class="lab">Fehler</span><div class="leds" id="leds"><i class="led"></i><i class="led"></i><i class="led"></i></div></div>
+    <div class="pass"><div><div class="t">BOMBEN-PASS · ZAHL</div><div class="sn" id="serial">47</div></div>
+      <div><div class="t">BATTERIEN</div><div class="bats" id="bats"></div></div></div>
+  </div>
+  <div class="grid" id="mods"></div>
+</section></main>
+
+<style>
+.wires{display:flex;flex-direction:column;gap:12px;padding:6px 0}
+.wire{display:grid;grid-template-columns:26px 28px minmax(0,1fr) 28px;align-items:center;height:42px;border:0;background:none;padding:0}
+.wire .term{width:24px;height:30px;background:#777;border:3px solid #222;border-radius:5px}
+.wire .cable{height:14px;border-radius:7px;border:3px solid #111;position:relative}
+.wire.cut .cable{background:transparent!important;border:0}
+.wire.cut .cable::before,.wire.cut .cable::after{content:"";position:absolute;top:0;height:14px;width:42%;border:3px solid #111;border-radius:7px;background:var(--c)}
+.wire.cut .cable::before{left:0}.wire.cut .cable::after{right:0}
+.wnum{font-size:14px;color:var(--mut);margin-top:2px}
+.wire .no{font-weight:800;font-size:20px;color:#111}
+.oops{min-height:24px;font-weight:800;color:var(--r);font-size:16px;margin-top:4px}
+.taps{display:flex;gap:8px;justify-content:center;margin-top:8px}.taps i{width:22px;height:22px;border-radius:50%;border:3px solid #111;background:#d9dbd0;display:block}.taps i.on{background:var(--y)}
+.bigbtn{width:min(200px,70%);aspect-ratio:1;border-radius:50%;border:6px solid #111;display:block;margin:6px auto 10px;font-weight:800;font-size:30px;box-shadow:0 8px 0 #111;user-select:none;-webkit-user-select:none;touch-action:none}
+.bigbtn:active,.bigbtn.down{transform:translateY(6px);box-shadow:0 2px 0 #111}
+.strip{height:22px;border-radius:11px;border:3px solid #111;background:#ccc;margin:0 auto;width:80%}
+.keys{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.key{aspect-ratio:1.2;background:#fafaf5;border:4px solid #111;border-radius:14px;display:flex;align-items:center;justify-content:center;position:relative;box-shadow:0 5px 0 #111}
+.key:active{transform:translateY(4px);box-shadow:0 1px 0 #111}
+.key svg{width:56%;height:auto}
+.key.lit::after{content:"";position:absolute;top:6px;right:6px;width:14px;height:14px;border-radius:50%;background:var(--g);border:2px solid #111}
+.echo{display:grid;grid-template-columns:110px minmax(0,1fr);gap:14px;align-items:center}
+.lamp{width:100px;height:100px;border-radius:50%;border:6px solid #111;background:#444;transition:background .1s}
+.cbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cbtn{min-height:60px;border-radius:12px;border:4px solid #111;font-weight:800;font-size:17px;box-shadow:0 5px 0 #111}
+.cbtn:active,.cbtn.flash{transform:translateY(4px);box-shadow:0 1px 0 #111;filter:brightness(1.35)}
+.stage{font-size:15px;color:var(--mut);margin-top:6px}
+.mz{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:12px;align-items:center}
+@media(max-width:380px){.mz{grid-template-columns:1fr}}
+@media(min-width:700px){.mod.wide{grid-column:span 2}.mod.wide .mz{grid-template-columns:minmax(0,330px) 150px;justify-content:center;gap:28px}}
+.mz svg{width:100%;height:auto;background:#1d2026;border-radius:12px;border:4px solid #111}
+.pad{display:grid;grid-template-columns:repeat(3,44px);grid-template-rows:repeat(3,44px);gap:4px;justify-content:center}
+.pad button{border:3px solid #111;border-radius:10px;background:#fafaf5;color:#111;font-size:20px;font-weight:800;box-shadow:0 3px 0 #111;font-family:system-ui,sans-serif}
+.pad button:active{transform:translateY(3px);box-shadow:none}
+</style>
+
+<style>
+.over{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:#0b1328ee;z-index:9;padding:20px}
+.over.on{display:flex}
+.card{background:#fff;color:#111;border-radius:24px;padding:26px 28px;max-width:440px;text-align:center;border:5px solid #111}
+.card h2{font-size:clamp(40px,8vw,64px);line-height:1;margin:6px 0}
+.card p{margin:8px 0 18px}
+.boom h2{color:var(--r)}
+.win h2{color:var(--g)}
+</style>
+<div class="over" id="over"><div class="card" id="card"></div></div>
+
+<script>
+{
+const DATA = {"symbols": {"stern": {"name": "Stern", "svg": "<polygon points=\"20,3 24.7,15 37.5,15.4 27.4,23.4 31,36 20,28.7 9,36 12.6,23.4 2.5,15.4 15.3,15\"/>"}, "herz": {"name": "Herz", "svg": "<path d=\"M20 35 C 6 25, 2 17, 6 10 C 10 4, 17 5, 20 11 C 23 5, 30 4, 34 10 C 38 17, 34 25, 20 35 Z\"/>"}, "mond": {"name": "Mond", "svg": "<path d=\"M26 4 A 16 16 0 1 0 36 28 A 13 13 0 1 1 26 4 Z\"/>"}, "sonne": {"name": "Sonne", "svg": "<circle cx=\"20\" cy=\"20\" r=\"8\"/><g stroke=\"#000\" stroke-width=\"3.2\" stroke-linecap=\"round\"><line x1=\"20\" y1=\"2.5\" x2=\"20\" y2=\"8\"/><line x1=\"20\" y1=\"32\" x2=\"20\" y2=\"37.5\"/><line x1=\"2.5\" y1=\"20\" x2=\"8\" y2=\"20\"/><line x1=\"32\" y1=\"20\" x2=\"37.5\" y2=\"20\"/><line x1=\"7.6\" y1=\"7.6\" x2=\"11.5\" y2=\"11.5\"/><line x1=\"28.5\" y1=\"28.5\" x2=\"32.4\" y2=\"32.4\"/><line x1=\"7.6\" y1=\"32.4\" x2=\"11.5\" y2=\"28.5\"/><line x1=\"28.5\" y1=\"11.5\" x2=\"32.4\" y2=\"7.6\"/></g>"}, "blitz": {"name": "Blitz", "svg": "<polygon points=\"23,2 8,23 18,23 14,38 32,14 21,14 26,2\"/>"}, "tropfen": {"name": "Tropfen", "svg": "<path d=\"M20 3 C 26 13, 32 19, 32 26 A 12 12 0 0 1 8 26 C 8 19, 14 13, 20 3 Z\"/>"}, "schluessel": {"name": "Schlüssel", "svg": "<circle cx=\"11\" cy=\"20\" r=\"8.5\"/><circle cx=\"11\" cy=\"20\" r=\"3.5\" fill=\"#fff\"/><rect x=\"18\" y=\"17.5\" width=\"19\" height=\"5\"/><rect x=\"29\" y=\"22\" width=\"4\" height=\"7\"/><rect x=\"23\" y=\"22\" width=\"3.5\" height=\"5\"/>"}, "krone": {"name": "Krone", "svg": "<polygon points=\"4,32 4,10 13,20 20,6 27,20 36,10 36,32\"/>"}, "anker": {"name": "Anker", "svg": "<circle cx=\"20\" cy=\"7\" r=\"4\" fill=\"none\" stroke=\"#000\" stroke-width=\"3\"/><rect x=\"18.3\" y=\"10.5\" width=\"3.4\" height=\"25\"/><rect x=\"11\" y=\"15\" width=\"18\" height=\"3.4\"/><path d=\"M5 22 C 6 32, 14 36, 20 36 C 26 36, 34 32, 35 22\" fill=\"none\" stroke=\"#000\" stroke-width=\"3.4\"/>"}, "haus": {"name": "Haus", "svg": "<polygon points=\"20,3 37,18 33,18 33,36 7,36 7,18 3,18\"/><rect x=\"16.5\" y=\"24\" width=\"7\" height=\"12\" fill=\"#fff\"/>"}, "fisch": {"name": "Fisch", "svg": "<path d=\"M3 20 C 9 9, 22 8, 29 20 C 22 32, 9 31, 3 20 Z\"/><polygon points=\"27,20 38,11 38,29\"/><circle cx=\"11\" cy=\"18\" r=\"2\" fill=\"#fff\"/>"}, "baum": {"name": "Baum", "svg": "<polygon points=\"20,2 34,18 27,18 36,29 4,29 13,18 6,18\"/><rect x=\"17\" y=\"29\" width=\"6\" height=\"9\"/>"}, "auge": {"name": "Auge", "svg": "<path d=\"M2 20 C 10 8, 30 8, 38 20 C 30 32, 10 32, 2 20 Z\"/><circle cx=\"20\" cy=\"20\" r=\"7\" fill=\"#fff\"/><circle cx=\"20\" cy=\"20\" r=\"3.5\"/>"}, "flocke": {"name": "Schneeflocke", "svg": "<g stroke=\"#000\" stroke-width=\"3.2\" stroke-linecap=\"round\"><line x1=\"20\" y1=\"3\" x2=\"20\" y2=\"37\"/><line x1=\"5.3\" y1=\"11.5\" x2=\"34.7\" y2=\"28.5\"/><line x1=\"5.3\" y1=\"28.5\" x2=\"34.7\" y2=\"11.5\"/><polyline points=\"15,6 20,10 25,6\" fill=\"none\"/><polyline points=\"15,34 20,30 25,34\" fill=\"none\"/></g>"}}, "columns": [["sonne", "fisch", "stern", "haus", "blitz"], ["herz", "stern", "anker", "mond", "baum"], ["krone", "auge", "fisch", "tropfen", "herz"], ["flocke", "mond", "schluessel", "krone", "sonne"]], "mazes": [{"walls": [[13, 1, 1, 5, 5, 3], [11, 8, 4, 3, 11, 10], [10, 12, 3, 10, 10, 10], [8, 7, 10, 8, 4, 2], [10, 9, 6, 14, 9, 2], [12, 4, 5, 5, 6, 14]], "markers": [[0, 1], [5, 2]]}, {"walls": [[13, 3, 9, 5, 5, 3], [11, 10, 14, 9, 3, 10], [10, 12, 3, 10, 10, 10], [10, 9, 4, 2, 12, 2], [8, 6, 9, 6, 9, 6], [12, 5, 4, 5, 4, 7]], "markers": [[4, 1], [1, 4]]}, {"walls": [[13, 1, 5, 1, 3, 11], [11, 12, 3, 8, 4, 2], [10, 9, 6, 12, 3, 14], [10, 10, 9, 3, 12, 3], [10, 10, 10, 12, 3, 10], [12, 4, 6, 13, 4, 6]], "markers": [[3, 3], [5, 3]]}, {"walls": [[11, 13, 1, 5, 5, 3], [12, 3, 12, 3, 9, 6], [11, 12, 3, 10, 8, 3], [10, 9, 6, 10, 10, 10], [8, 4, 1, 4, 4, 2], [12, 5, 6, 13, 5, 6]], "markers": [[0, 0], [2, 5]]}, {"walls": [[13, 5, 5, 3, 9, 3], [9, 5, 7, 10, 14, 10], [10, 9, 3, 12, 3, 10], [8, 6, 8, 7, 12, 2], [10, 11, 12, 5, 5, 6], [12, 4, 5, 5, 5, 7]], "markers": [[2, 2], [4, 5]]}, {"walls": [[11, 9, 3, 9, 1, 3], [12, 6, 10, 14, 10, 10], [9, 7, 12, 5, 6, 10], [8, 5, 5, 5, 5, 6], [10, 13, 1, 3, 13, 3], [12, 5, 4, 4, 5, 6]], "markers": [[1, 3], [3, 0]]}]};
+const $ = s => document.querySelector(s);
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const COL = { rot: '#e5322d', blau: '#2463e0', gelb: '#ffc61a', gruen: '#2bb34a', schwarz: '#1b1b1b', weiss: '#ffffff' };
+const NAME = { rot: 'ROT', blau: 'BLAU', gelb: 'GELB', gruen: 'GRÜN', schwarz: 'SCHWARZ', weiss: 'WEISS' };
+const LEVEL = { 1: { mods: 3, time: 600 }, 2: { mods: 4, time: 480 }, 3: { mods: 5, time: 360 } };
+const LETTERS = 'ABCDEF';
+let level = 1, G = null, tickT = null;
+
+document.querySelectorAll('.lvl').forEach(b => b.addEventListener('click', () => {
+  level = +b.dataset.l; document.querySelectorAll('.lvl').forEach(x => x.setAttribute('aria-pressed', x === b));
+}));
+$('#go').addEventListener('click', start);
+$('#menuBtn').addEventListener('click', () => { stop(); $('#bomb').classList.remove('on'); $('#startView').hidden = false; $('#menuBtn').hidden = true; $('#over').classList.remove('on'); });
+
+/* ---------- Regeln: genau so stehen sie im Experten-Buch (Ja/Nein-Fragen) ---------- */
+const isEven = n => n % 2 === 0;
+function solveWires(c, pass) {
+  const n = c.length, has = x => c.includes(x);
+  if (n === 3) {                       // Frage 1: Gibt es einen roten Draht?  Frage 2: Ist der unterste Draht blau?
+    if (!has('rot')) return 1;          // NEIN -> Draht 2
+    return c[2] === 'blau' ? 2 : 0;     // JA -> Draht 3 / NEIN -> Draht 1
+  }
+  if (n === 4) {                       // Frage 1: Gibt es einen gelben Draht?  Frage 2: Ist die Pass-Zahl gerade?
+    if (!has('gelb')) return 0;         // NEIN -> Draht 1
+    return isEven(pass.num) ? 1 : 3;    // JA -> Draht 2 / NEIN -> Draht 4
+  }
+  if (c[0] === 'schwarz') return 2;     // Frage 1: Ist der oberste Draht schwarz? JA -> Draht 3
+  return pass.bats >= 2 ? 4 : 1;        // Frage 2: 2 oder mehr Batterien? JA -> Draht 5 / NEIN -> Draht 2
+}
+function solveButton(col, pass) {     // Frage 1: Ist der Knopf rot?  Frage 2: 2 oder mehr Batterien?
+  if (col === 'rot') return { taps: 1, zero: true };   // 1x drücken, wenn die Uhr hinten eine 0 zeigt
+  return pass.bats >= 2 ? { taps: 2, zero: false } : { taps: 3, zero: false };
+}
+const ECHO = {
+  gerade: { rot: 'blau', blau: 'rot', gruen: 'gelb', gelb: 'gruen' },
+  ungerade: { rot: 'gelb', blau: 'gruen', gruen: 'blau', gelb: 'rot' }
+};
+
+/* ---------- Spielablauf ---------- */
+function start() {
+  stop();
+  const L = LEVEL[level], practice = $('#practice').checked;
+  const pass = { num: 10 + Math.floor(Math.random() * 90), bats: Math.floor(Math.random() * 4) };
+  G = { pass, practice, time: practice ? 0 : L.time, strikes: 0, over: false, mods: [] };
+  $('#serial').textContent = pass.num;
+  $('#bats').innerHTML = pass.bats ? Array(pass.bats).fill('<i class="bat"></i>').join('') : '<b style="font-size:22px">keine</b>';
+  let pool = level === 1 ? ['wires', 'button', 'symbols', 'echo'] : ['wires', 'button', 'symbols', 'echo', 'maze'];
+  pool = shuffle(pool).slice(0, L.mods);
+  const order = ['wires', 'button', 'symbols', 'echo', 'maze'];
+  pool.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  const box = $('#mods'); box.innerHTML = '';
+  pool.forEach(t => { const m = BUILD[t](); m.type = t; G.mods.push(m); box.appendChild(m.el); });
+  renderStrikes(); renderClock();
+  $('#startView').hidden = true; $('#bomb').classList.add('on'); $('#menuBtn').hidden = false;
+  tickT = setInterval(() => {
+    if (G.over) return;
+    if (G.practice) { G.time++; renderClock(); return; }
+    G.time--; renderClock(); if (G.time <= 0) boom('Die Zeit ist abgelaufen!');
+  }, 1000);
+  window.scrollTo({ top: 0 });
+}
+function stop() { clearInterval(tickT); if (G) { G.over = true; G.mods.forEach(m => m.stop && m.stop()); } }
+const clockText = () => { const t = Math.max(0, G.time); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+function renderClock() { $('#clock').textContent = clockText(); }
+function renderStrikes() { document.querySelectorAll('#leds .led').forEach((l, i) => l.classList.toggle('x', i < G.strikes)); }
+function strike(m, msg) {
+  if (G.over) return;
+  G.strikes++; renderStrikes();
+  m.el.classList.remove('shake'); void m.el.offsetWidth; m.el.classList.add('shake');
+  const o = m.el.querySelector('.oops');
+  if (o) { o.textContent = msg || 'Ups, falsch! Fragt nochmal im Buch nach.'; clearTimeout(m.oopsT); m.oopsT = setTimeout(() => o.textContent = '', 3500); }
+  if (G.strikes >= 3) boom('Das war der 3. Fehler.');
+}
+function solved(m) {
+  m.done = true; m.el.classList.add('done'); m.stop && m.stop();
+  const o = m.el.querySelector('.oops'); if (o) { o.style.color = '#137a2a'; o.textContent = 'Geschafft!'; }
+  if (G.mods.every(x => x.done)) setTimeout(win, 500);
+}
+function endCard(cls, title, text, btn) {
+  stop();
+  $('#card').className = 'card ' + cls;
+  $('#card').innerHTML = `<h2>${title}</h2><p>${text}</p><p class="small" style="color:#555">Tipp: Jetzt die Rollen tauschen!</p><button class="btn" id="again">${btn}</button>`;
+  $('#over').classList.add('on'); $('#again').onclick = () => { $('#over').classList.remove('on'); start(); };
+}
+function boom(why) { endCard('boom', 'BOOM!', `${why}<br>Keine Sorge – Agenten geben nicht auf.`, 'Nochmal versuchen'); }
+function win() { endCard('win', 'Entschärft!', G.practice ? `Super Teamarbeit! Ihr habt <b>${clockText()}</b> gebraucht.` : `Super Teamarbeit! Es blieben noch <b>${clockText()}</b> auf der Uhr.`, 'Nächste Bombe'); }
+function shell(title) {
+  const el = document.createElement('article'); el.className = 'mod';
+  el.innerHTML = `<span class="ok" aria-label="Status"></span><h2>${title}</h2><div class="body"></div><div class="oops" aria-live="polite"></div>`;
+  return { el, body: el.querySelector('.body'), done: false };
+}
+
+const BUILD = {
+  wires() {
+    const m = shell('Drähte');
+    const n = level === 1 ? 3 : level === 2 ? 3 + Math.floor(Math.random() * 2) : 3 + Math.floor(Math.random() * 3);
+    const colors = Array.from({ length: n }, () => pick(['rot', 'blau', 'gelb', 'gruen', 'schwarz']));
+    const right = solveWires(colors, G.pass);
+    m.body.innerHTML = '<div class="wires">' + colors.map((c, i) =>
+      `<button class="wire" data-i="${i}" style="--c:${COL[c]}" aria-label="Draht ${i + 1}, ${NAME[c]}"><span class="no">${i + 1}</span><span class="term"></span><span class="cable" style="background:${COL[c]}"></span><span class="term"></span></button>`).join('') + '</div><div class="wnum">Tippe auf einen Draht, um ihn durchzuschneiden.</div>';
+    m.body.querySelectorAll('.wire').forEach(w => w.addEventListener('click', () => {
+      if (m.done || G.over || w.classList.contains('cut')) return;
+      w.classList.add('cut');
+      +w.dataset.i === right ? solved(m) : strike(m);
+    }));
+    return m;
+  },
+  button() {
+    const m = shell('Grosser Knopf');
+    const col = pick(['rot', 'blau', 'gelb', 'gruen']);
+    const right = solveButton(col, G.pass);
+    m.body.innerHTML = `<button class="bigbtn" style="background:${COL[col]};color:${col === 'gelb' ? '#111' : '#fff'}" aria-label="Knopf ${NAME[col]}">DRÜCK</button>
+      <div class="taps" aria-label="Gezählte Drücke"><i></i><i></i><i></i></div>`;
+    const b = m.body.querySelector('.bigbtn'), dots = m.body.querySelectorAll('.taps i');
+    let count = 0, zeroOk = true, evalT = null;
+    const show = () => dots.forEach((d, i) => d.classList.toggle('on', i < count));
+    b.addEventListener('click', () => {
+      if (m.done || G.over) return;
+      if (count === 0) zeroOk = clockText().endsWith('0');
+      count++; show();
+      clearTimeout(evalT);
+      evalT = setTimeout(() => {
+        const ok = count === right.taps && (!right.zero || zeroOk);
+        const msg = count !== right.taps ? `Ups! Das waren ${count} Drücker – falsche Anzahl.` : 'Ups! Falscher Moment – schau auf die Uhr.';
+        count = 0; show();
+        ok ? solved(m) : strike(m, msg);
+      }, 1800);
+    });
+    m.stop = () => clearTimeout(evalT);
+    return m;
+  },
+  symbols() {
+    const m = shell('Symbole');
+    let col, four;
+    for (;;) {
+      col = pick(DATA.columns); four = shuffle(col).slice(0, 4);
+      if (DATA.columns.filter(c => four.every(s => c.includes(s))).length === 1) break;
+    }
+    const order = col.filter(s => four.includes(s));
+    let step = 0;
+    m.body.innerHTML = '<div class="keys">' + shuffle(four).map(s =>
+      `<button class="key" data-s="${s}" aria-label="${DATA.symbols[s].name}"><svg viewBox="0 0 40 40" fill="#000">${DATA.symbols[s].svg}</svg></button>`).join('') + '</div>';
+    m.body.querySelectorAll('.key').forEach(k => k.addEventListener('click', () => {
+      if (m.done || G.over || k.classList.contains('lit')) return;
+      if (k.dataset.s === order[step]) { k.classList.add('lit'); step++; if (step === 4) solved(m); }
+      else strike(m, 'Ups! Falsche Reihenfolge. Die richtigen bleiben grün.');
+    }));
+    return m;
+  },
+  echo() {
+    const m = shell('Farb-Echo');
+    const stages = level === 1 ? 2 : 3;
+    const seq = Array.from({ length: stages }, () => pick(['rot', 'blau', 'gelb', 'gruen']));
+    const map = isEven(G.pass.num) ? ECHO.gerade : ECHO.ungerade;
+    let k = 1, inp = 0, timers = [];
+    m.body.innerHTML = `<div class="echo"><div class="lamp" aria-label="Blink-Lampe"></div><div class="cbtns">${['rot', 'blau', 'gelb', 'gruen'].map(c =>
+      `<button class="cbtn" data-c="${c}" style="background:${COL[c]};color:${c === 'gelb' ? '#111' : '#fff'}">${NAME[c]}</button>`).join('')}</div></div><div class="stage">Runde <b class="rn">1</b> von ${stages} · Die Lampe blinkt <b class="cnt">1</b> Farbe(n)</div>`;
+    const lamp = m.body.querySelector('.lamp'), rn = m.body.querySelector('.rn'), cnt = m.body.querySelector('.cnt');
+    const clear = () => { timers.forEach(clearTimeout); timers = []; lamp.style.background = '#444'; };
+    const play = () => {
+      clear(); let t = 700;
+      for (let i = 0; i < k; i++) {
+        timers.push(setTimeout(() => lamp.style.background = COL[seq[i]], t));
+        timers.push(setTimeout(() => lamp.style.background = '#444', t + 800));
+        t += 1200;
+      }
+      timers.push(setTimeout(play, t + 2200));
+    };
+    m.body.querySelectorAll('.cbtn').forEach(bt => bt.addEventListener('click', () => {
+      if (m.done || G.over) return;
+      bt.classList.add('flash'); setTimeout(() => bt.classList.remove('flash'), 180);
+      if (bt.dataset.c === map[seq[inp]]) {
+        inp++;
+        if (inp === k) { inp = 0; k++; if (k > stages) { clear(); solved(m); return; } rn.textContent = k; cnt.textContent = k; play(); }
+      } else { inp = 0; strike(m, 'Ups! Falsche Farbe. Die Runde fängt von vorne an.'); play(); }
+    }));
+    m.stop = clear; play();
+    return m;
+  },
+  maze() {
+    const m = shell('Labyrinth'); m.el.classList.add('wide');
+    const mz = pick(DATA.mazes);
+    const isMark = (x, y) => mz.markers.some(p => p[0] === x && p[1] === y);
+    const cells = []; for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) if (!isMark(x, y)) cells.push([x, y]);
+    let [p, goal] = shuffle(cells);
+    while (Math.abs(p[0] - goal[0]) + Math.abs(p[1] - goal[1]) < 4) goal = pick(cells);
+    m.body.innerHTML = `<div class="mz"><svg viewBox="0 0 280 280" aria-label="Labyrinth-Bildschirm"></svg><div class="pad">
+      <span></span><button data-d="0" aria-label="hoch">▲&#xFE0E;</button><span></span>
+      <button data-d="3" aria-label="links">◀&#xFE0E;</button><span></span><button data-d="1" aria-label="rechts">▶&#xFE0E;</button>
+      <span></span><button data-d="2" aria-label="runter">▼&#xFE0E;</button><span></span></div></div>`;
+    const svg = m.body.querySelector('svg');
+    const cx = i => 40 + i * 40;
+    const draw = () => {
+      let s = '';
+      for (let i = 0; i < 6; i++) s += `<text x="${cx(i)}" y="17" fill="#e6e6e6" font-size="16" font-weight="800" text-anchor="middle" font-family="Baloo 2">${LETTERS[i]}</text><text x="10" y="${cx(i) + 6}" fill="#e6e6e6" font-size="16" font-weight="800" text-anchor="middle" font-family="Baloo 2">${i + 1}</text>`;
+      for (let y = 0; y < 6; y++) for (let x = 0; x < 6; x++) s += `<circle cx="${cx(x)}" cy="${cx(y)}" r="3" fill="#555"/>`;
+      mz.markers.forEach(([x, y]) => s += `<circle cx="${cx(x)}" cy="${cx(y)}" r="15" fill="none" stroke="#2bb34a" stroke-width="5"/>`);
+      s += `<polygon points="${cx(goal[0])},${cx(goal[1]) - 13} ${cx(goal[0]) + 12},${cx(goal[1]) + 10} ${cx(goal[0]) - 12},${cx(goal[1]) + 10}" fill="#e5322d"/>`;
+      s += `<circle cx="${cx(p[0])}" cy="${cx(p[1])}" r="11" fill="#fff"/>`;
+      svg.innerHTML = s;
+    };
+    const BIT = [1, 2, 4, 8], DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
+    const move = d => {
+      if (m.done || G.over) return;
+      const w = mz.walls[p[1]][p[0]], nx = p[0] + DX[d], ny = p[1] + DY[d];
+      if (w & BIT[d] || nx < 0 || ny < 0 || nx > 5 || ny > 5) { strike(m, 'Autsch, eine Wand! Du bleibst stehen.'); return; }
+      p = [nx, ny]; draw();
+      if (nx === goal[0] && ny === goal[1]) solved(m);
+    };
+    m.body.querySelectorAll('.pad button').forEach(b => b.addEventListener('click', () => move(+b.dataset.d)));
+    draw();
+    return m;
+  }
+};
+}
+</script>
+
+<script>
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {}));
+}
+</script>
+</body>
+</html>
